@@ -1,7 +1,7 @@
 import { loginSchema, refreshSchema, registerSchema } from '@app/shared';
 import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate.ts';
-import { credentialsLimiter } from '../middleware/rateLimit.ts';
+import { accountLimiters, credentialsLimiter } from '../middleware/rateLimit.ts';
 import { toPublicUser } from '../models/user.ts';
 import * as auth from '../services/auth.service.ts';
 
@@ -11,7 +11,7 @@ authRoutes.post('/register', credentialsLimiter, async (req, res) => {
   res.status(201).json(await auth.register(registerSchema.parse(req.body)));
 });
 
-authRoutes.post('/login', credentialsLimiter, async (req, res) => {
+authRoutes.post('/login', credentialsLimiter, ...accountLimiters, async (req, res) => {
   res.json(await auth.login(loginSchema.parse(req.body)));
 });
 

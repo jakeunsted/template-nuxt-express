@@ -24,7 +24,10 @@ const hashToken = (token: string): string => createHash('sha256').update(token).
 
 async function issueSession(
   user: User,
-  familyId: string = randomUUID(),
+  { familyId, sessionExpiresAt }: Pick<RefreshToken, 'familyId' | 'sessionExpiresAt'> = {
+    familyId: randomUUID(),
+    sessionExpiresAt: new Date(Date.now() + env.SESSION_MAX_DAYS * DAY_MS),
+  },
   transaction?: Transaction,
 ): Promise<AuthResponse> {
   const refreshToken = randomBytes(32).toString('base64url');
@@ -34,7 +37,8 @@ async function issueSession(
       userId: user.id,
       familyId,
       tokenHash: hashToken(refreshToken),
-      expiresAt: new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * DAY_MS),
+      expiresAt: new Date(Math.min(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * DAY_MS, sessionExpiresAt.getTime())),
+      sessionExpiresAt,
     },
     { transaction },
   );
@@ -76,17 +80,27 @@ export async function login({ email, password }: LoginInput): Promise<AuthRespon
   return issueSession(user);
 }
 
+/**
+ * Look up a refresh token while holding a lock on its owner. Without it, a session ended during
+ * a refresh would live on through the new token, which the delete does not see yet.
+ */
+async function lockToken(refreshToken: string, transaction: Transaction) {
+  const where = { tokenHash: hashToken(refreshToken) };
+  const found = await RefreshToken.findOne({ where, transaction });
+  if (!found) return null;
+
+  const user = await User.findByPk(found.userId, { lock: transaction.LOCK.NO_KEY_UPDATE, transaction });
+  // Read it again, because it may have changed while we waited for the lock.
+  const stored = await RefreshToken.findOne({ where, transaction });
+  return user && stored && { user, stored };
+}
+
 /** Swap a refresh token for a new pair. Each token works once. */
 export async function refresh(refreshToken: string): Promise<AuthResponse> {
   const result = await sequelize.transaction(async (transaction) => {
-    // The row lock makes simultaneous refreshes queue up, so only the first one can win.
-    const stored = await RefreshToken.findOne({
-      where: { tokenHash: hashToken(refreshToken) },
-      lock: true,
-      transaction,
-    });
-
-    if (!stored || stored.expiresAt.getTime() <= Date.now()) return 'invalid' as const;
+    const locked = await lockToken(refreshToken, transaction);
+    if (!locked || locked.stored.expiresAt.getTime() <= Date.now()) return 'invalid' as const;
+    const { user, stored } = locked;
 
     if (stored.replacedAt) {
       if (Date.now() - stored.replacedAt.getTime() <= REUSE_GRACE_MS) return 'superseded' as const;
@@ -94,11 +108,8 @@ export async function refresh(refreshToken: string): Promise<AuthResponse> {
       return 'invalid' as const;
     }
 
-    const user = await User.findByPk(stored.userId, { transaction });
-    if (!user) return 'invalid' as const;
-
     await stored.update({ replacedAt: new Date() }, { transaction });
-    return issueSession(user, stored.familyId, transaction);
+    return issueSession(user, stored, transaction);
   });
 
   // Thrown out here because throwing inside the transaction would undo the revocation.
@@ -109,8 +120,10 @@ export async function refresh(refreshToken: string): Promise<AuthResponse> {
 
 /** End one session. Other devices stay signed in. Unknown tokens are ignored. */
 export async function logout(refreshToken: string): Promise<void> {
-  const stored = await RefreshToken.findOne({ where: { tokenHash: hashToken(refreshToken) } });
-  if (stored) await RefreshToken.destroy({ where: { familyId: stored.familyId } });
+  await sequelize.transaction(async (transaction) => {
+    const locked = await lockToken(refreshToken, transaction);
+    if (locked) await RefreshToken.destroy({ where: { familyId: locked.stored.familyId }, transaction });
+  });
 }
 
 export async function userFromAccessToken(token: string): Promise<User | null> {

@@ -67,6 +67,16 @@ describe('refresh', () => {
     await refresh(otherDevice.body.refreshToken).expect(200);
   });
 
+  it('cannot renew a session past its maximum length', async () => {
+    const { refreshToken } = await registerUser();
+    const sessionExpiresAt = new Date(Date.now() + 60_000);
+    await RefreshToken.update({ sessionExpiresAt }, { where: {} });
+    await refresh(refreshToken).expect(200);
+    const newest = await RefreshToken.findOne({ where: { replacedAt: null } });
+    expect(newest?.expiresAt).toEqual(sessionExpiresAt);
+    expect(newest?.sessionExpiresAt).toEqual(sessionExpiresAt);
+  });
+
   it('refuses expired and made-up tokens', async () => {
     const { refreshToken } = await registerUser();
     await RefreshToken.update({ expiresAt: new Date(0) }, { where: {} });
@@ -86,6 +96,15 @@ describe('logout', () => {
     const { refreshToken } = await registerUser();
     await api.post('/auth/logout').send({ refreshToken }).expect(204);
     await refresh(refreshToken).expect(401);
+  });
+
+  it('ends the session even when a refresh is happening at the same moment', async () => {
+    await registerUser();
+    for (let round = 0; round < 10; round += 1) {
+      const { body } = await api.post('/auth/login').send({ email: 'ada@example.com', password }).expect(200);
+      await Promise.all([refresh(body.refreshToken), api.post('/auth/logout').send({ refreshToken: body.refreshToken })]);
+    }
+    expect(await RefreshToken.count({ where: { replacedAt: null } })).toBe(1); // only the one from registering
   });
 });
 

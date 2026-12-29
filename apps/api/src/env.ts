@@ -7,6 +7,7 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters; run `npm run setup`'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(600),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().positive().default(28),
+  SESSION_MAX_DAYS: z.coerce.number().positive().default(90),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CORS_ORIGINS: z
     .string()

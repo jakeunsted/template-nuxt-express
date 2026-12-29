@@ -14,6 +14,11 @@ export const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
 app.use(helmet());
 app.use(cors);
+// Answers hold personal data and tokens, so no browser or CDN may keep a copy.
+app.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 app.get('/health', async (_req, res) => {
   try {

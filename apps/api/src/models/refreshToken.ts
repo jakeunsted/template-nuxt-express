@@ -12,6 +12,8 @@ export class RefreshToken extends Model<
   declare familyId: string;
   declare tokenHash: string;
   declare expiresAt: Date;
+  /** Set at sign-in and copied to every later token, so renewing cannot go on forever. */
+  declare sessionExpiresAt: Date;
   declare replacedAt: CreationOptional<Date | null>;
 }
 
@@ -22,6 +24,7 @@ RefreshToken.init(
     familyId: { type: DataTypes.UUID, allowNull: false },
     tokenHash: { type: DataTypes.CHAR(64), allowNull: false, unique: true },
     expiresAt: { type: DataTypes.DATE, allowNull: false },
+    sessionExpiresAt: { type: DataTypes.DATE, allowNull: false },
     replacedAt: { type: DataTypes.DATE },
   },
   { sequelize, tableName: 'refresh_tokens', updatedAt: false },
