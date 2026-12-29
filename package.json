@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "turbo": "^2.11.18",
-    "typescript": "~6.0.3"
+    "typescript": "~7.1.2"
   },
   "engines": {
     "node": ">=26"
