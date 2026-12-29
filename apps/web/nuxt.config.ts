@@ -20,6 +20,8 @@ export default defineNuxtConfig({
       headers: {
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
+        // Browsers ignore this over plain HTTP, so it does not affect localhost.
+        'Strict-Transport-Security': 'max-age=31536000',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
       },
     },
