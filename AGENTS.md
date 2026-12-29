@@ -40,6 +40,9 @@ There is no linter. Before you call work finished, run `npm run typecheck` and `
 
 **Web**
 - Tokens stay in httpOnly cookies, handled in `apps/web/server/utils/session.ts`. Never return one to the browser.
+- Any address built from a request goes through `proxyTarget`. Never pass a request path to `new URL(path, base)`, because `//evil.test` replaces the host.
+- Read bodies in Nuxt server routes with `readSmallBody`, not `readBody`, which has no size limit.
+- A production build blocks other sites' scripts, images and fonts. Allow new ones in `server/plugins/csp.ts` and check the page with `npm run build`.
 - `/api/**` is proxied to Express automatically. Add a file under `server/api` only when Nuxt itself has work to do.
 - This is Nuxt 4 with h3 v1. Ignore advice written for Nuxt 5, such as importing from `nuxt/server`.
 

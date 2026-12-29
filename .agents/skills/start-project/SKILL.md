@@ -26,6 +26,7 @@ description: Turn a fresh copy of this template into a named, running project, a
 - Rewrite the opening of `README.md` for the new project and remove the screenshots.
 - Replace the colours in `apps/web/app/assets/main.css` and `apps/web/public/favicon.svg`.
 - Replace `apps/web/app/pages/index.vue`, then delete `apps/web/server/api/status.get.ts`.
+- Update the contact details in `SECURITY.md`.
 - Check that `LICENSE` names the right person, or remove it for private work.
 
 ## 3. Remove the notes example, only if asked
@@ -34,7 +35,7 @@ Build the first real feature before doing this. Notes is the pattern that `add-a
 
 Delete:
 
-- `apps/api/src/db/migrations/0002-create-notes.ts` (first run `npm run db:rollback` if it has been applied)
+- `apps/api/src/db/migrations/0002-create-notes.ts`. If migrations have been applied, first run `npm run db:rollback` twice, which reverts 0003 and then 0002. Run `npm run db:migrate` after deleting the file
 - `apps/api/src/models/note.ts`, `services/notes.service.ts`, `routes/notes.routes.ts`, and `apps/api/test/notes.test.ts`
 - `apps/web/app/pages/notes.vue` and `apps/web/app/components/NoteForm.vue`
 - the notes section of `packages/shared/src/index.ts`

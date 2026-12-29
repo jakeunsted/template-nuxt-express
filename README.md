@@ -14,7 +14,7 @@ Building a phone app instead? See [template-expo-express](https://github.com/jak
 
 ## What you get
 
-- **Accounts:** register, sign in, sign out. Sessions last 28 days and renew themselves.
+- **Accounts:** register, sign in, sign out. Sessions renew themselves, and end after 28 days unused or 90 days in total.
 - **An example feature:** create, edit and delete notes, from the database table to the page.
 - **One set of rules:** the API's request schemas and the types the web app uses come from one shared package.
 - **Tests that mean something:** API tests run over HTTP against a real Postgres database, including two people trying to read each other's data.
@@ -83,6 +83,7 @@ Tests use their own `app_test` database, created automatically.
 | `PORT` | `3001` | |
 | `ACCESS_TOKEN_TTL_SECONDS` | `600` | |
 | `REFRESH_TOKEN_TTL_DAYS` | `28` | |
+| `SESSION_MAX_DAYS` | `90` | Everyone signs in again after this long, however active they are |
 | `TRUST_PROXY` | `0`, or `1` in `.env.example` | How many proxies are in front of the API. Nuxt counts as one |
 | `CORS_ORIGINS` | none | Only for browsers that call the API directly |
 
@@ -106,7 +107,8 @@ browser ──cookies──▶ Nuxt server ──Bearer token──▶ Express �
 - Access tokens last 10 minutes. When one runs out, Nuxt swaps the refresh token for a new pair before handling the request, and simultaneous requests share that one swap.
 - Each refresh token works once, and only its hash is stored. If a used one turns up again more than 15 seconds later, that whole session ends, because someone may have copied it.
 - Nuxt refuses any request that changes data unless it came from your own site.
-- Passwords are hashed with bcrypt. Sign-in and registration are limited to 20 attempts per address every 15 minutes.
+- Pages send a Content-Security-Policy that blocks injected scripts. To load images, fonts or scripts from another site, add it in `apps/web/server/plugins/csp.ts`.
+- Passwords are hashed with bcrypt. Sign-in and registration are limited to 20 attempts per address every 15 minutes. After 50 failures on one account, each address gets only 3 tries at it. Accounts are never locked, because that would let anyone shut out their owner.
 
 Signing out ends the session straight away, but an access token already issued stays valid until it expires.
 
@@ -171,7 +173,12 @@ Rate limits and the shared refresh are held in memory. Before running several co
 | `JWT_SECRET must be at least 32 characters` | Run `npm run setup` |
 | `relation "users" does not exist` | Run `npm run db:migrate` |
 | 403 `Cross-site request refused` | Your proxy changes the `Host` header. Set `NUXT_SITE_URL` |
+| The browser console says `Refused to load` | Add that site to `apps/web/server/plugins/csp.ts`. The policy is only on in production builds |
 | Everyone hits the rate limit together | `TRUST_PROXY` or `NUXT_TRUST_PROXY` is too low |
+
+## Security
+
+Report a problem privately, as described in [SECURITY.md](SECURITY.md). Dependabot proposes dependency updates every week.
 
 ## Licence
 

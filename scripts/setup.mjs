@@ -34,7 +34,7 @@ export function setup(root, { name, dbPort = '5432' } = {}) {
       .replace(/^JWT_SECRET=$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
       .replace(/^POSTGRES_PORT=.*$/m, `POSTGRES_PORT=${dbPort}`)
       .replace(/^(DATABASE_URL=.*@localhost:)\d+/m, `$1${dbPort}`);
-    writeFileSync(path.join(root, file), contents);
+    writeFileSync(path.join(root, file), contents, { mode: 0o600 });
     console.log(`created ${file}`);
   }
 
