@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.turbo/
+.nuxt/
+.output/
+dist/
+coverage/
+*.log
+.DS_Store
+.idea/
+.claude/settings.local.json
+.claude/worktrees/
