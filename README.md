@@ -138,6 +138,8 @@ A good first message: *"Use the start-project skill to set this up as my-project
 
 Written for this template: `start-project`, `add-api-resource`, `add-page`. The others are credited in [THIRD_PARTY_SKILLS.md](THIRD_PARTY_SKILLS.md).
 
+Gemini CLI ignores a project's skills until you trust its folder, which it asks about the first time you open it there.
+
 On Windows, turn on Developer Mode and run `git config --global core.symlinks true` before cloning, or Claude Code will not find the skills.
 
 ## Deploy
