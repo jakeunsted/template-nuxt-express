@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+
+@plugin 'daisyui' {
+  themes: false;
+}
+
+/* Rebrand here. Every daisyUI component follows these values. */
+@plugin 'daisyui/theme' {
+  name: 'light';
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #eef2f9;
+  --color-base-300: #cfd8e8;
+  --color-base-content: #16213a;
+  --color-primary: #2447d8;
+  --color-primary-content: #ffffff;
+  --color-secondary: #16213a;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ffd84d;
+  --color-accent-content: #16213a;
+  --color-neutral: #16213a;
+  --color-neutral-content: #ffffff;
+  --color-success: #0b7a4b;
+  --color-success-content: #ffffff;
+  --color-error: #b3261e;
+  --color-error-content: #ffffff;
+  --radius-field: 0.375rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'dark';
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #182440;
+  --color-base-200: #101a30;
+  --color-base-300: #33446b;
+  --color-base-content: #e8eefb;
+  --color-primary: #9db2ff;
+  --color-primary-content: #101a30;
+  --color-secondary: #e8eefb;
+  --color-secondary-content: #101a30;
+  --color-accent: #ffd84d;
+  --color-accent-content: #16213a;
+  --color-neutral: #33446b;
+  --color-neutral-content: #ffffff;
+  --color-success: #6fdba8;
+  --color-success-content: #101a30;
+  --color-error: #ffb0a8;
+  --color-error-content: #101a30;
+  --radius-field: 0.375rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+}
+
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-base-200 text-base-content;
+  }
+
+  h1,
+  h2 {
+    @apply font-display font-bold tracking-tight text-balance;
+  }
+}
+
+/* daisyUI's default outline is too faint to pass WCAG contrast. Kept outside a layer so it wins. */
+.input,
+.textarea {
+  --input-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}

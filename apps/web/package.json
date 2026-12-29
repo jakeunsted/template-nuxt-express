@@ -1,0 +1,30 @@
+{
+  "name": "@app/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@app/shared": "*",
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "h3": "^1.15.11",
+    "nuxt": "^4.7.1",
+    "ofetch": "^1.5.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
+  }
+}
